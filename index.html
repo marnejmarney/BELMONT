@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Belmont — Whiskey Bar · Los Santos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:            #08010a;
+  --bg-mid:        #100210;
+  --bg-crimson:    #0f0208;
+  --crimson:       #500202;
+  --crimson-deep:  #280101;
+  --crimson-glow:  #8a0404;
+  --gold:          #c9a84c;
+  --gold-light:    #ead882;
+  --gold-dark:     #7a5e1a;
+  --brown:         #2a1008;
+  --text:          #c4b396;
+  --text-dim:      #7a6a52;
+  --text-bright:   #eddcba;
+  --border:        rgba(201,168,76,.16);
+  --border-c:      rgba(80,2,2,.6);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 17px;
+  line-height: 1.75;
+  overflow-x: hidden;
+}
+
+/* ── CANVAS ── */
+#ember-canvas {
+  position: fixed; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+}
+
+/* ── GRAIN OVERLAY ── */
+#grain {
+  position: fixed; inset: 0; pointer-events: none; z-index: 2;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+  animation: grainShift 0.1s steps(1) infinite;
+}
+@keyframes grainShift {
+  0%   { background-position: 0 0; }
+  25%  { background-position: -4px 6px; }
+  50%  { background-position: 8px -4px; }
+  75%  { background-position: -6px -8px; }
+  100% { background-position: 4px 3px; }
+}
+
+/* ── NAVIGATION ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 22px 52px;
+  background: linear-gradient(to bottom, rgba(6,2,10,.96) 0%, transparent 100%);
+  transition: background .4s;
+}
+nav.scrolled {
+  background: rgba(8,1,10,.97) !important;
+  border-bottom: 1px solid rgba(80,2,2,.85);
+  box-shadow: 0 2px 24px rgba(80,2,2,.25);
+}
+.nav-logo {
+  font-family: 'Cinzel', serif; font-size: .82rem; font-weight: 700;
+  letter-spacing: .42em; text-transform: uppercase; color: var(--gold);
+  text-decoration: none;
+}
+.nav-links { display: flex; align-items: center; gap: 36px; list-style: none; }
+.nav-links a {
+  font-family: 'Cinzel', serif; font-size: .62rem; letter-spacing: .22em;
+  text-transform: uppercase; color: var(--text-dim); text-decoration: none;
+  transition: color .3s;
+}
+.nav-links a:hover { color: var(--gold-light); }
+
+/* ── HERO ── */
+.hero {
+  position: relative; min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; padding: 130px 40px 80px;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 100% 80% at 50% 35%, rgba(80,2,2,.45) 0%, transparent 62%),
+    radial-gradient(ellipse 60% 50% at 0% 50%,   rgba(80,2,2,.3)  0%, transparent 55%),
+    radial-gradient(ellipse 60% 50% at 100% 50%, rgba(80,2,2,.3)  0%, transparent 55%),
+    radial-gradient(ellipse 100% 50% at 50% 100%, rgba(8,1,10,.95) 0%, transparent 80%);
+}
+.hero::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 50% 35% at 50% 35%, rgba(201,168,76,.05) 0%, transparent 60%);
+  animation: flicker 5s ease-in-out infinite alternate;
+}
+@keyframes flicker {
+  0%,100% { opacity: 1; }
+  18%  { opacity: 0.84; }
+  36%  { opacity: 0.96; }
+  54%  { opacity: 0.79; }
+  72%  { opacity: 0.91; }
+  88%  { opacity: 0.86; }
+}
+
+.hero-line-top {
+  position: relative; z-index: 1;
+  width: 1px; height: 64px;
+  background: linear-gradient(to bottom, transparent, var(--gold));
+  margin: 0 auto 28px;
+}
+.hero-eyebrow {
+  position: relative; z-index: 1;
+  font-family: 'Cinzel', serif; font-size: .62rem; letter-spacing: .55em;
+  text-transform: uppercase; color: var(--gold-dark); margin-bottom: 22px;
+}
+.hero-title {
+  position: relative; z-index: 1;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(3.8rem, 10.5vw, 10rem);
+  font-weight: 900; letter-spacing: .26em; line-height: 1;
+  background: linear-gradient(160deg, #fff0a0 0%, #ead882 12%, #c9a84c 42%, #7a5e1a 72%, #c9a84c 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  filter: drop-shadow(0 0 45px rgba(201,168,76,.28));
+  animation: goldPulse 6s ease-in-out infinite alternate;
+}
+@keyframes goldPulse {
+  from { filter: drop-shadow(0 0 22px rgba(201,168,76,.18)) drop-shadow(0 0 60px rgba(80,2,2,.15)); }
+  to   { filter: drop-shadow(0 0 60px rgba(201,168,76,.5))  drop-shadow(0 0 80px rgba(80,2,2,.3)); }
+}
+.hero-sub {
+  position: relative; z-index: 1;
+  font-family: 'Playfair Display', serif; font-style: italic;
+  font-size: clamp(1.15rem, 2.8vw, 1.9rem); font-weight: 400;
+  letter-spacing: .3em; color: rgba(196,179,150,.65);
+  text-transform: uppercase; margin-top: 8px;
+}
+.hero-ornament {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 18px;
+  margin: 28px auto;
+}
+.hero-orn-line { width: 110px; height: 1px; background: linear-gradient(to right, transparent, var(--gold)); }
+.hero-orn-line.r { transform: scaleX(-1); }
+.hero-orn-diamond { width: 9px; height: 9px; background: var(--crimson); transform: rotate(45deg); box-shadow: 0 0 10px rgba(80,2,2,.8); }
+.hero-tagline {
+  position: relative; z-index: 1;
+  font-family: 'Cinzel', serif; font-size: .68rem; letter-spacing: .52em;
+  text-transform: uppercase; color: var(--crimson-glow);
+  margin-top: -12px; margin-bottom: 40px;
+}
+.hero-cta {
+  position: relative; z-index: 1;
+  display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+}
+.hero-scroll {
+  position: absolute; bottom: 34px; left: 50%; transform: translateX(-50%);
+  z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 9px;
+  animation: bounce 2.8s ease-in-out infinite;
+}
+.hero-scroll span { font-family: 'Cinzel', serif; font-size: .58rem; letter-spacing: .28em; color: var(--text-dim); text-transform: uppercase; }
+.scroll-dot { animation: scrollDot 2.8s ease-in-out infinite; }
+@keyframes scrollDot { 0%,100% { transform: translateY(0); opacity: 1; } 50% { transform: translateY(5px); opacity: .3; } }
+@keyframes bounce { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(9px); } }
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: 'Cinzel', serif; font-size: .68rem; letter-spacing: .24em;
+  text-transform: uppercase; text-decoration: none;
+  padding: 14px 38px; transition: all .3s;
+  display: inline-flex; align-items: center; gap: 9px;
+  border: none; cursor: pointer;
+}
+.btn-gold { background: linear-gradient(135deg, #c9a84c, #7a5e1a); color: #06020a; box-shadow: 0 4px 22px rgba(201,168,76,.22); }
+.btn-gold:hover { background: linear-gradient(135deg, #ead882, #c9a84c); box-shadow: 0 6px 32px rgba(201,168,76,.46); transform: translateY(-2px); }
+.btn-outline { background: transparent; color: var(--gold); border: 1px solid rgba(201,168,76,.32); }
+.btn-outline:hover { border-color: var(--gold); background: rgba(201,168,76,.06); transform: translateY(-2px); }
+
+/* ── COMMON SECTION ── */
+section { padding: 100px 0; position: relative; z-index: 1; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 52px; }
+.section-header { text-align: center; margin-bottom: 62px; }
+.section-ornament {
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  margin-bottom: 18px;
+}
+.section-ornament-line { width: 64px; height: 1px; background: linear-gradient(to right, transparent, var(--gold-dark)); }
+.section-ornament-line.r { transform: scaleX(-1); }
+.section-ornament-icon { color: var(--gold); font-size: .7rem; letter-spacing: .15em; }
+.section-label {
+  display: block; font-family: 'Cinzel', serif; font-size: .66rem;
+  letter-spacing: .46em; text-transform: uppercase; color: var(--gold);
+  margin-bottom: 12px;
+}
+.section-title {
+  font-family: 'Playfair Display', serif; font-size: clamp(1.9rem,4vw,3.2rem);
+  font-weight: 700; color: var(--text-bright); line-height: 1.2;
+}
+.section-divider {
+  width: 230px; height: 1px; margin: 20px auto 0;
+  background: linear-gradient(to right, transparent, var(--gold-dark), transparent);
+  position: relative;
+}
+.section-divider::after {
+  content: '◆';
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  background: var(--bg); padding: 0 12px;
+  color: var(--crimson); font-size: .5rem;
+  text-shadow: 0 0 8px rgba(80,2,2,.8);
+}
+.section-divider.mid { background: linear-gradient(to right, transparent, var(--gold-dark), transparent); }
+.section-divider.mid::after { background: var(--bg-mid); }
+
+/* ── ABOUT ── */
+.about {
+  background: var(--bg-crimson);
+  border-top: 1px solid rgba(80,2,2,.35);
+  border-bottom: 1px solid rgba(80,2,2,.35);
+}
+.about-inner { display: flex; flex-direction: column; align-items: center; gap: 54px; }
+.about-quote {
+  max-width: 700px;
+  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-size: 1.38rem; font-weight: 300; color: var(--text);
+  line-height: 1.95; letter-spacing: .025em;
+  border-left: 2px solid var(--crimson);
+  padding-left: 30px; text-align: left;
+}
+.about-stats { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+.stat-box {
+  text-align: center; padding: 26px 34px;
+  border: 1px solid rgba(80,2,2,.55);
+  background: linear-gradient(160deg, rgba(80,2,2,.28), rgba(12,1,14,.8));
+  min-width: 150px;
+  position: relative;
+  transition: border-color .3s, box-shadow .3s;
+}
+.stat-box:hover { border-color: rgba(80,2,2,.9); box-shadow: 0 4px 24px rgba(80,2,2,.3); }
+.stat-box::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(80,2,2,.15), transparent);
+  opacity: 0; transition: opacity .3s;
+}
+.stat-box:hover::before { opacity: 1; }
+.stat-box h3 {
+  font-family: 'Cinzel', serif; font-size: 1.75rem; font-weight: 700;
+  color: var(--gold); line-height: 1; margin-bottom: 6px;
+}
+.stat-box p {
+  font-family: 'Cinzel', serif; font-size: .58rem; letter-spacing: .26em;
+  text-transform: uppercase; color: var(--text-dim);
+}
+
+/* ── GALLERY ── */
+.gallery { background: var(--bg-crimson); border-top: 1px solid rgba(80,2,2,.35); border-bottom: 1px solid rgba(80,2,2,.35); }
+.gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3px; }
+.gallery-item { position: relative; overflow: hidden; aspect-ratio: 16/10; background: #0a0305; }
+.gallery-item img {
+  width: 100%; height: 100%; object-fit: cover;
+  transition: transform .9s ease, filter .6s ease;
+  filter: brightness(.72) saturate(.8);
+}
+.gallery-item:hover img { transform: scale(1.05); filter: brightness(.88) saturate(.95); }
+.gallery-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(40,1,1,.92) 0%, rgba(80,2,2,.15) 50%, transparent 100%);
+  display: flex; align-items: flex-end; padding: 24px 30px;
+  opacity: 0; transition: opacity .4s;
+}
+.gallery-item:hover .gallery-overlay { opacity: 1; }
+.gallery-overlay p {
+  font-family: 'Playfair Display', serif; font-style: italic;
+  font-size: 1.05rem; color: var(--text-bright);
+}
+
+/* ── MENU ── */
+.menu-section { background: var(--bg); }
+.menu-section::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%,   rgba(80,2,2,.18), transparent 60%),
+    radial-gradient(ellipse 60% 30% at 0% 50%,   rgba(80,2,2,.12), transparent 55%),
+    radial-gradient(ellipse 60% 30% at 100% 50%, rgba(80,2,2,.12), transparent 55%),
+    radial-gradient(ellipse 80% 40% at 50% 100%, rgba(80,2,2,.14), transparent 60%);
+}
+
+.menu-cat-header {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 26px;
+}
+.menu-cat-header::before, .menu-cat-header::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold-dark));
+}
+.menu-cat-header::after { transform: scaleX(-1); }
+.menu-cat-title {
+  font-family: 'Cinzel', serif; font-size: .72rem; letter-spacing: .42em;
+  text-transform: uppercase; color: var(--gold);
+  white-space: nowrap; padding: 0 8px;
+}
+
+.drinks-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+.menu-card {
+  border: 1px solid rgba(80,2,2,.45);
+  border-top: 2px solid var(--crimson);
+  background: linear-gradient(160deg, rgba(80,2,2,.2) 0%, rgba(8,1,10,.85) 100%);
+  padding: 34px 36px;
+  position: relative;
+}
+.menu-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(80,2,2,.12), transparent);
+  pointer-events: none;
+}
+
+.menu-item {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(80,2,2,.2);
+}
+.menu-item:last-child { border-bottom: none; }
+.menu-item-name { font-family: 'Cormorant Garamond', serif; font-size: 1.08rem; font-weight: 400; color: var(--text); }
+.menu-item-dots { flex: 1; border-bottom: 1px dotted rgba(201,168,76,.18); }
+.menu-item-price { font-family: 'Cinzel', serif; font-size: .8rem; color: var(--gold); white-space: nowrap; letter-spacing: .06em; }
+
+.wines-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; }
+.menu-sub-label {
+  font-family: 'Cinzel', serif; font-size: .56rem; letter-spacing: .32em;
+  text-transform: uppercase; color: var(--text-dim); margin-bottom: 10px; margin-top: 18px;
+  display: block;
+}
+.menu-single { margin-top: 20px; }
+.menu-center { max-width: 640px; margin: 0 auto; }
+
+/* ── VIP ── */
+.vip-section {
+  background: var(--crimson-deep);
+  border-top: 1px solid rgba(80,2,2,.7);
+  position: relative; overflow: hidden;
+}
+.vip-section::before {
+  content: '';
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 100% 70% at 50% 50%, rgba(201,168,76,.04) 0%, transparent 65%),
+    radial-gradient(ellipse 70% 60% at 0% 50%, rgba(80,2,2,.6) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 60% at 100% 50%, rgba(80,2,2,.6) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 50% at 50% 0%, rgba(80,2,2,.5) 0%, transparent 55%);
+}
+.vip-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.vip-card {
+  border: 1px solid rgba(80,2,2,.7);
+  border-top: 2px solid var(--crimson);
+  padding: 52px 44px; text-align: center;
+  background: linear-gradient(160deg, rgba(80,2,2,.3), rgba(8,1,10,.9));
+  position: relative; z-index: 1;
+  transition: transform .3s, box-shadow .3s, border-color .3s;
+}
+.vip-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 16px 50px rgba(80,2,2,.4);
+  border-color: rgba(80,2,2,1);
+}
+.vip-number {
+  font-family: 'Cinzel', serif; font-size: .6rem; letter-spacing: .44em;
+  text-transform: uppercase; color: var(--gold-dark); margin-bottom: 18px;
+}
+.vip-icon {
+  font-size: 2rem; margin-bottom: 14px; display: block;
+  filter: sepia(1) brightness(.8);
+}
+.vip-card h3 {
+  font-family: 'Playfair Display', serif; font-size: 2rem;
+  color: var(--gold-light); margin-bottom: 16px;
+}
+.vip-features {
+  font-family: 'Cormorant Garamond', serif; font-style: italic;
+  font-size: 1rem; color: var(--text-dim); margin-bottom: 30px; line-height: 1.85;
+}
+.vip-price {
+  font-family: 'Cinzel', serif; font-size: 1.5rem; font-weight: 700;
+  color: var(--gold); margin-bottom: 5px;
+}
+.vip-duration {
+  font-family: 'Cinzel', serif; font-size: .58rem; letter-spacing: .28em;
+  text-transform: uppercase; color: var(--text-dim);
+}
+
+/* ── FOOTER ── */
+footer {
+  background: #0a0108;
+  border-top: 2px solid rgba(80,2,2,.8);
+  box-shadow: 0 -4px 40px rgba(80,2,2,.2);
+  padding: 64px 0 38px;
+}
+.footer-inner {
+  max-width: 1200px; margin: 0 auto; padding: 0 52px;
+  display: flex; flex-direction: column; align-items: center; gap: 26px;
+}
+.footer-logo {
+  font-family: 'Cinzel', serif; font-size: 2.1rem; font-weight: 900;
+  letter-spacing: .38em; color: var(--gold);
+}
+.footer-tagline {
+  font-family: 'Cinzel', serif; font-size: .6rem; letter-spacing: .44em;
+  color: var(--crimson-glow); text-transform: uppercase;
+}
+.footer-divider {
+  width: 270px; height: 1px;
+  background: linear-gradient(to right, transparent, rgba(201,168,76,.35), transparent);
+}
+.footer-info { display: flex; gap: 60px; text-align: center; flex-wrap: wrap; justify-content: center; }
+.footer-col h4 {
+  font-family: 'Cinzel', serif; font-size: .6rem; letter-spacing: .3em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+}
+.footer-col p { font-size: .95rem; color: var(--text-dim); line-height: 1.85; font-weight: 300; }
+.footer-copy { font-size: .66rem; letter-spacing: .12em; color: rgba(122,106,82,.25); text-align: center; }
+.made-by {
+  font-family: 'Cinzel', serif; font-size: .64rem; letter-spacing: .2em;
+  text-transform: uppercase; color: rgba(201,168,76,.28);
+}
+.made-by strong { color: rgba(201,168,76,.55); letter-spacing: .04em; }
+
+/* ── REVEAL ── */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity .95s ease, transform .95s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 960px) {
+  nav { padding: 14px 22px; }
+  .nav-links { gap: 16px; }
+  .drinks-cols, .wines-grid, .vip-cards, .gallery-grid { grid-template-columns: 1fr; }
+  .about-stats { gap: 12px; }
+  .footer-info { flex-direction: column; gap: 22px; }
+}
+@media (max-width: 600px) {
+  .container { padding: 0 22px; }
+  nav { padding: 12px 18px; }
+  .nav-links { display: none; }
+  section { padding: 72px 0; }
+  .menu-card { padding: 24px 20px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="ember-canvas"></canvas>
+<div id="grain"></div>
+
+<!-- ── NAVIGATION ── -->
+<nav id="nav">
+  <a href="#top" class="nav-logo">The Belmont</a>
+  <ul class="nav-links">
+    <li><a href="#about">O baru</a></li>
+    <li><a href="#gallery">Interiér</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#vip">VIP</a></li>
+  </ul>
+</nav>
+
+<!-- ── HERO ── -->
+<section class="hero" id="top">
+  <div class="hero-line-top"></div>
+  <p class="hero-eyebrow">Established · 1990 · Los Santos</p>
+  <h1 class="hero-title">THE BELMONT</h1>
+  <p class="hero-sub">Whiskey Bar</p>
+  <div class="hero-ornament">
+    <div class="hero-orn-line"></div>
+    <div class="hero-orn-diamond"></div>
+    <div class="hero-orn-line r"></div>
+  </div>
+  <p class="hero-tagline">Loyalty &nbsp;·&nbsp; Power &nbsp;·&nbsp; Family</p>
+  <div class="hero-cta">
+    <a href="#menu" class="btn btn-gold">Prohlédnout menu</a>
+    <a href="#gallery" class="btn btn-outline">Naše prostory</a>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <svg width="16" height="24" viewBox="0 0 16 24" fill="none">
+      <rect x="5" y="1" width="6" height="11" rx="3" stroke="#c9a84c" stroke-width="1.5"/>
+      <circle cx="8" cy="5.5" r="1.5" fill="#c9a84c" class="scroll-dot"/>
+      <path d="M4 17l4 5 4-5H4z" fill="#c9a84c" opacity=".4"/>
+    </svg>
+  </div>
+</section>
+
+<!-- ── ABOUT ── -->
+<section id="about" class="about">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-ornament">
+        <div class="section-ornament-line"></div>
+        <span class="section-ornament-icon">◆</span>
+        <div class="section-ornament-line r"></div>
+      </div>
+      <span class="section-label">O nás</span>
+      <h2 class="section-title">Víc než jen bar</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="about-inner">
+      <blockquote class="about-quote reveal">
+        Belmont nie je len bar. Je to životný štýl.<br>
+        Prémiový alkohol, luxusné priestory, výborné jedlo<br>
+        a atmosféra, na ktorú sa nezabúda.
+      </blockquote>
+      <div class="about-stats reveal">
+        <div class="stat-box">
+          <h3>1990</h3>
+          <p>Rok otevření</p>
+        </div>
+        <div class="stat-box">
+          <h3>Los Santos</h3>
+          <p>Lokalita</p>
+        </div>
+        <div class="stat-box">
+          <h3>16–00</h3>
+          <p>Otevírací doba</p>
+        </div>
+        <div class="stat-box">
+          <h3>VIP</h3>
+          <p>Privátní zóny</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── GALLERY ── -->
+<section id="gallery" class="gallery">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-ornament">
+        <div class="section-ornament-line"></div>
+        <span class="section-ornament-icon">◆</span>
+        <div class="section-ornament-line r"></div>
+      </div>
+      <span class="section-label">Naše prostory</span>
+      <h2 class="section-title">Interiér &amp; Atmosféra</h2>
+      <div class="section-divider mid"></div>
+    </div>
+  </div>
+  <div class="gallery-grid reveal">
+    <div class="gallery-item">
+      <img src="images/terrace.png" alt="Střešní terasa" loading="lazy"/>
+      <div class="gallery-overlay"><p>Střešní terasa s ohništěm</p></div>
+    </div>
+    <div class="gallery-item">
+      <img src="images/bar.png" alt="Hlavní bar" loading="lazy"/>
+      <div class="gallery-overlay"><p>Hlavní bar — The Belmont</p></div>
+    </div>
+    <div class="gallery-item">
+      <img src="images/billiards.png" alt="Biliárový sál" loading="lazy"/>
+      <div class="gallery-overlay"><p>Biliárový sál</p></div>
+    </div>
+    <div class="gallery-item">
+      <img src="images/dining.png" alt="Privátní jídelna" loading="lazy"/>
+      <div class="gallery-overlay"><p>Privátní jídelna</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MENU ── -->
+<section id="menu" class="menu-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-ornament">
+        <div class="section-ornament-line"></div>
+        <span class="section-ornament-icon">◆</span>
+        <div class="section-ornament-line r"></div>
+      </div>
+      <span class="section-label">Nápojový lístek</span>
+      <h2 class="section-title">Menu</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <!-- FLAŠKY + PANÁKY -->
+    <div class="drinks-cols reveal">
+      <div class="menu-card">
+        <div class="menu-cat-header"><span class="menu-cat-title">Flašky</span></div>
+        <div class="menu-item"><span class="menu-item-name">Whisky</span><span class="menu-item-dots"></span><span class="menu-item-price">1 080 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Vodka</span><span class="menu-item-dots"></span><span class="menu-item-price">1 125 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Jägermeister</span><span class="menu-item-dots"></span><span class="menu-item-price">1 085 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Absinth</span><span class="menu-item-dots"></span><span class="menu-item-price">965 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Gin</span><span class="menu-item-dots"></span><span class="menu-item-price">925 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Rum</span><span class="menu-item-dots"></span><span class="menu-item-price">1 010 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Biely Rum</span><span class="menu-item-dots"></span><span class="menu-item-price">1 010 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Tequila</span><span class="menu-item-dots"></span><span class="menu-item-price">1 055 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Bourbon</span><span class="menu-item-dots"></span><span class="menu-item-price">1 120 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Brandy</span><span class="menu-item-dots"></span><span class="menu-item-price">1 250 $</span></div>
+      </div>
+      <div class="menu-card">
+        <div class="menu-cat-header"><span class="menu-cat-title">Panáky</span></div>
+        <div class="menu-item"><span class="menu-item-name">Whisky</span><span class="menu-item-dots"></span><span class="menu-item-price">430 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Vodka</span><span class="menu-item-dots"></span><span class="menu-item-price">475 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Jägermeister</span><span class="menu-item-dots"></span><span class="menu-item-price">435 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Absinth</span><span class="menu-item-dots"></span><span class="menu-item-price">315 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Gin</span><span class="menu-item-dots"></span><span class="menu-item-price">275 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Rum</span><span class="menu-item-dots"></span><span class="menu-item-price">360 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Biely Rum</span><span class="menu-item-dots"></span><span class="menu-item-price">360 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Tequila</span><span class="menu-item-dots"></span><span class="menu-item-price">405 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Brandy</span><span class="menu-item-dots"></span><span class="menu-item-price">475 $</span></div>
+      </div>
+    </div>
+
+    <!-- VÍNA -->
+    <div class="menu-single reveal">
+      <div class="menu-card">
+        <div class="menu-cat-header"><span class="menu-cat-title">Vína</span></div>
+        <div class="wines-grid">
+          <div>
+            <div class="menu-item"><span class="menu-item-name">Chardonnay <em style="font-size:.88em;color:var(--text-dim)">— Biele</em></span><span class="menu-item-dots"></span><span class="menu-item-price">1 100 $</span></div>
+            <div class="menu-item"><span class="menu-item-name">Rizling rýnsky <em style="font-size:.88em;color:var(--text-dim)">— Biele</em></span><span class="menu-item-dots"></span><span class="menu-item-price">1 100 $</span></div>
+            <div class="menu-item"><span class="menu-item-name">Cabernet Sauvignon <em style="font-size:.88em;color:var(--text-dim)">— Červené</em></span><span class="menu-item-dots"></span><span class="menu-item-price">1 300 $</span></div>
+          </div>
+          <div>
+            <div class="menu-item"><span class="menu-item-name">Alibernet <em style="font-size:.88em;color:var(--text-dim)">— Červené</em></span><span class="menu-item-dots"></span><span class="menu-item-price">1 300 $</span></div>
+            <div class="menu-item"><span class="menu-item-name">Provence Rosé <em style="font-size:.88em;color:var(--text-dim)">— Ružové</em></span><span class="menu-item-dots"></span><span class="menu-item-price">1 200 $</span></div>
+            <div class="menu-item"><span class="menu-item-name">Tavel <em style="font-size:.88em;color:var(--text-dim)">— Ružové</em></span><span class="menu-item-dots"></span><span class="menu-item-price">1 200 $</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PIVO & NEALKO + TABAKOVÉ -->
+    <div class="drinks-cols menu-single reveal">
+      <div class="menu-card">
+        <div class="menu-cat-header"><span class="menu-cat-title">Pivo &amp; Nealko</span></div>
+        <span class="menu-sub-label">— Pivo —</span>
+        <div class="menu-item"><span class="menu-item-name">Svetlé Pivo</span><span class="menu-item-dots"></span><span class="menu-item-price">300 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Tmavé Pivo</span><span class="menu-item-dots"></span><span class="menu-item-price">300 $</span></div>
+        <span class="menu-sub-label">— Nealko —</span>
+        <div class="menu-item"><span class="menu-item-name">eCola</span><span class="menu-item-dots"></span><span class="menu-item-price">300 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Sprunk</span><span class="menu-item-dots"></span><span class="menu-item-price">300 $</span></div>
+      </div>
+      <div class="menu-card">
+        <div class="menu-cat-header"><span class="menu-cat-title">Tabakové produkty</span></div>
+        <div class="menu-item"><span class="menu-item-name">Daddy dutníky</span><span class="menu-item-dots"></span><span class="menu-item-price">600 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Daddy dutníky slim</span><span class="menu-item-dots"></span><span class="menu-item-price">550 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Vanilkové dutníky</span><span class="menu-item-dots"></span><span class="menu-item-price">700 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Čokoládové dutníky</span><span class="menu-item-dots"></span><span class="menu-item-price">700 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">RedWood cigarety</span><span class="menu-item-dots"></span><span class="menu-item-price">400 $</span></div>
+      </div>
+    </div>
+
+    <!-- JEDLO -->
+    <div class="menu-single reveal">
+      <div class="menu-card menu-center">
+        <div class="menu-cat-header"><span class="menu-cat-title">Jedlo</span></div>
+        <div class="menu-item"><span class="menu-item-name">Hovädzí Steak</span><span class="menu-item-dots"></span><span class="menu-item-price">1 200 $</span></div>
+        <div class="menu-item"><span class="menu-item-name">Hranolky</span><span class="menu-item-dots"></span><span class="menu-item-price">500 $</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── VIP ── -->
+<section id="vip" class="vip-section">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-ornament">
+        <div class="section-ornament-line"></div>
+        <span class="section-ornament-icon">◆</span>
+        <div class="section-ornament-line r"></div>
+      </div>
+      <span class="section-label">Exkluzivita</span>
+      <h2 class="section-title">VIP Lounges</h2>
+      <div class="section-divider"></div>
+    </div>
+    <div class="vip-cards reveal">
+      <div class="vip-card">
+        <div class="vip-number">VIP Lounge · #1</div>
+        <span class="vip-icon">🎱</span>
+        <h3>Privátní zóna</h3>
+        <p class="vip-features">
+          Dve exkluzívne zóny<br>
+          Nekonečné možnosti<br>
+          Plný servis
+        </p>
+        <div class="vip-price">5 000 $</div>
+        <div class="vip-duration">za 15 minut</div>
+      </div>
+      <div class="vip-card">
+        <div class="vip-number">VIP Lounge · #2</div>
+        <span class="vip-icon">🥃</span>
+        <h3>Prémiová zóna</h3>
+        <p class="vip-features">
+          Dve exkluzívne zóny<br>
+          Nekonečné možnosti<br>
+          Plný servis
+        </p>
+        <div class="vip-price">10 000 $</div>
+        <div class="vip-duration">za 15 minut</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">THE BELMONT</div>
+    <div class="footer-tagline">Loyalty &nbsp;·&nbsp; Power &nbsp;·&nbsp; Family</div>
+    <div class="footer-divider"></div>
+    <div class="footer-info">
+      <div class="footer-col">
+        <h4>Otevírací doba</h4>
+        <p>Denně<br>16:00 – 00:00</p>
+      </div>
+      <div class="footer-col">
+        <h4>Lokalita</h4>
+        <p>Los Santos</p>
+      </div>
+      <div class="footer-col">
+        <h4>Dress code</h4>
+        <p>Smart casual<br>povinný</p>
+      </div>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-copy">© 2026 The Belmont Whiskey Bar · Los Santos · All rights reserved</div>
+    <div class="made-by">Website made by <strong>MARNEY</strong></div>
+  </div>
+</footer>
+
+<script>
+/* ════════════════════════════════════════
+   EMBER & SMOKE PARTICLE SYSTEM
+════════════════════════════════════════ */
+(function () {
+  const canvas = document.getElementById('ember-canvas');
+  const ctx    = canvas.getContext('2d');
+
+  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+  window.addEventListener('resize', resize);
+  resize();
+
+  /* Two types: 'ember' (small, bright) and 'wisp' (large, faint smoke) */
+  function Particle() { this.reset(true); }
+
+  Particle.prototype.reset = function (init) {
+    const isWisp = Math.random() < 0.28;
+    this.wisp = isWisp;
+
+    if (isWisp) {
+      this.x     = Math.random() * canvas.width;
+      this.y     = init ? Math.random() * canvas.height : canvas.height + 40;
+      this.size  = 18 + Math.random() * 38;
+      this.alpha = 0.008 + Math.random() * 0.022;
+      this.speedY = -(0.15 + Math.random() * 0.25);
+      this.speedX = (Math.random() - 0.5) * 0.18;
+      this.decay  = 0.00008 + Math.random() * 0.00012;
+      this.r = 80 + (Math.random() * 30 | 0);
+      this.g = 2;
+      this.b = 2;
+    } else {
+      this.x     = Math.random() * canvas.width;
+      this.y     = init ? Math.random() * canvas.height : canvas.height + 10;
+      this.size  = 0.6 + Math.random() * 2.2;
+      this.alpha = 0.18 + Math.random() * 0.42;
+      this.speedY = -(0.22 + Math.random() * 0.62);
+      this.speedX = (Math.random() - 0.5) * 0.35;
+      this.decay  = 0.0005 + Math.random() * 0.0008;
+      this.wobble = Math.random() * Math.PI * 2;
+      this.wobbleSpeed = (Math.random() - 0.5) * 0.025;
+      const pick = Math.random();
+      if (pick < 0.5) {                               /* gold ember */
+        this.r = 201; this.g = 158 + (Math.random() * 40 | 0); this.b = 18 + (Math.random() * 35 | 0);
+      } else if (pick < 0.78) {                       /* amber */
+        this.r = 185 + (Math.random() * 40 | 0); this.g = 72 + (Math.random() * 60 | 0); this.b = 8;
+      } else {                                        /* crimson spark */
+        this.r = 160 + (Math.random() * 60 | 0); this.g = 4; this.b = 4;
+      }
+    }
+  };
+
+  Particle.prototype.update = function () {
+    if (!this.wisp) {
+      this.wobble += this.wobbleSpeed;
+      this.x += this.speedX + Math.sin(this.wobble) * 0.28;
+    } else {
+      this.x += this.speedX;
+    }
+    this.y     += this.speedY;
+    this.alpha -= this.decay;
+    this.size  += this.wisp ? 0.05 : 0.006;
+
+    if (this.alpha <= 0 || this.y < -60) this.reset(false);
+  };
+
+  Particle.prototype.draw = function () {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${this.r},${this.g},${this.b},${this.alpha})`;
+    ctx.fill();
+  };
+
+  const COUNT = 140;
+  const particles = Array.from({ length: COUNT }, () => new Particle());
+
+  function tick() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of particles) { p.update(); p.draw(); }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+
+/* ════════════════════════════════════════
+   NAV SCROLL STATE
+════════════════════════════════════════ */
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 60);
+}, { passive: true });
+
+/* ════════════════════════════════════════
+   SCROLL REVEAL
+════════════════════════════════════════ */
+const revealEls = document.querySelectorAll('.reveal');
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      revealObserver.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+revealEls.forEach(el => revealObserver.observe(el));
+</script>
+</body>
+</html>
